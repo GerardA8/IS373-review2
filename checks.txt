@@ -120,8 +120,11 @@ Portfolio browser checks:
 Build and release:
 - Docker CLI was not installed or available on PATH; no Docker image or Compose
   validation was run.
-- GitHub Actions workflow added at .github/workflows/tests.yml. CI status is
-  pending the push that will trigger it.
+- GitHub Actions run #1 passed on main at commit
+  73884241c8bf6d1e226f8725b2f2faf9dd972855:
+  https://github.com/GerardA8/IS373-review2/actions/runs/48844263365
+  - The test step reported: 14 passed, 1 warning in 1.03s.
+  - The warning is Starlette's deprecation notice for httpx with TestClient.
 - The FastAPI application was not deployed. No hosted RAG/application tests
   were run.
 - No live OpenAI request was made; live AI generation remains unfinished and

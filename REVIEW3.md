@@ -81,7 +81,10 @@ checks, not a full WCAG audit or assistive-technology certification.
 `.github/workflows/tests.yml` runs `pytest -q` on pushes and pull requests
 targeting `main`, using Python 3.12 and read-only repository permissions.
 
-**Result:** Pending publication of this workflow; no CI result is claimed yet.
+**Result:** GitHub Actions run [#1](https://github.com/GerardA8/IS373-review2/actions/runs/48844263365)
+passed on `main` for commit `73884241c8bf6d1e226f8725b2f2faf9dd972855`.
+Its test step reported **14 passed, 1 warning in 1.03s**. The warning is
+Starlette's deprecation notice for using `httpx` with `TestClient`.
 
 ### Hosted application
 
