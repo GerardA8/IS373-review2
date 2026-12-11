@@ -1,4 +1,10 @@
-# Review 2 - IS373 Build
+# IS373 Review 3 - Checked Release
+
+Application version: **0.2.0**
+
+This repository contains the portfolio and employee-scheduling RAG prototype.
+`REVIEW3.md` records requirement-by-requirement evidence, test results, and
+limitations for this checked release.
 
 This project is a compact FastAPI application that serves:
 
@@ -10,9 +16,14 @@ This project is a compact FastAPI application that serves:
 
 ## Portfolio
 
-The portfolio preserves a lightweight, dependency-free HTML/CSS/JavaScript design and is served from `index.html`. It includes navigation, introduction, project sections, career research, and the RAG interface.
+The portfolio preserves a lightweight, dependency-free HTML/CSS/JavaScript
+design and is served from `index.html`. It includes navigation, introduction,
+project case studies, career research, contact information, and the RAG
+interface.
 
-Career and project claims are intentionally limited to implemented evidence. The employer reference is retained for research context but is not described as current or verified.
+Career and project claims are intentionally limited to available evidence. The
+Authentic employer posting was checked on December 11, 2026 and is used only
+for role research, not as a claim of eligibility, application, or employment.
 
 ## Scheduling Database Assistant
 
@@ -73,7 +84,9 @@ Stop the server with `Ctrl+C`.
 
 The tests use a temporary SQLite database and disable the in-memory rate limiter. OpenAI calls are mocked; tests do not consume an API key or make a paid request.
 
-See `checks.txt` for the actual latest test output.
+See `checks.txt` for the actual local test output. GitHub Actions runs the same
+suite on pushes and pull requests targeting `main`; the actual CI run status is
+recorded in [REVIEW3.md](REVIEW3.md).
 
 ## API endpoints
 
@@ -107,10 +120,15 @@ For DigitalOcean, Docker, and Traefik deployment steps, see `DEPLOYMENT.md`.
 ## Limits and manual validation
 
 - Live OpenAI generation has not been verified; the current local configuration intentionally uses extractive fallback.
-- Browser layout and mobile behavior should be checked manually.
-- External project links and the employer posting must be reverified manually.
-- Live hosting has not been claimed as complete until deployment is performed and verified.
+- The group coursework case study has limited public evidence; see `REVIEW3.md`.
+- No DigitalOcean deployment or hosted application test is claimed.
 
-## GitHub and deployment preparation
+## GitHub and deployment
 
-`.gitignore` excludes local environments, SQLite files, and `.env` secrets; `.dockerignore` excludes local environments, SQLite files, and environment files from the build context. Create a GitHub repository and add its remote before publishing. Replace the sample hostname and connect the existing Traefik network before deploying with the instructions in `DEPLOYMENT.md`. No repository has been pushed and no server has been deployed.
+The source repository is
+[GerardA8/IS373-review2](https://github.com/GerardA8/IS373-review2). `.gitignore`
+excludes local environments, SQLite files, and `.env` secrets; `.dockerignore`
+excludes local environments, SQLite files, and environment files from the
+Docker build context. Deployment has not been performed. For DigitalOcean,
+Docker, and Traefik setup, see `DEPLOYMENT.md`; replace the sample hostname and
+connect the existing Traefik network before deploying.

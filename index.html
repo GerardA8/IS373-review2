@@ -8,6 +8,8 @@
     *{box-sizing:border-box}
     body{margin:auto;max-width:1000px;padding:24px;font:17px/1.6 system-ui;background:#101827;color:#e6edf7}
     a{color:#8bd5ff}
+    .skip-link{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+    .skip-link:focus{left:24px;top:24px;width:auto;height:auto;padding:8px 12px;background:#172234;z-index:1}
     nav{display:flex;gap:20px;flex-wrap:wrap}
     header{padding:48px 0}
     h1{font-size:clamp(36px,7vw,64px);line-height:1.05;margin:12px 0}
@@ -21,14 +23,17 @@
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <nav aria-label="Main navigation">
     <a href="#home">Home</a>
     <a href="#projects">Projects</a>
     <a href="#research">Career research</a>
     <a href="#assistant">AI assistant</a>
+    <a href="#contact">Contact</a>
     <a href="https://github.com/GerardA8">GitHub</a>
   </nav>
 
+  <main id="main-content" tabindex="-1">
   <header id="home">
     <small>NJIT - Information Technology</small>
     <h1>Gerard Almenares</h1>
@@ -40,48 +45,59 @@
     <h2>Featured projects</h2>
     <article>
       <h3>ShiftCheck</h3>
-      <p>A FastAPI project used to explore role-based access and application authentication patterns.</p>
+      <p>Individual FastAPI project exploring account access and server-enforced roles. Merged PR #6 protects the admin page and API using the current server-side role.</p>
       <a href="https://github.com/GerardA8/Gerards-app-studio">Repository</a>
       -
-      <a href="https://github.com/GerardA8/Gerards-app-studio/pull/6">Role implementation evidence</a>
-      <p><small>Project case study is in progress; implementation status will be updated only after review.</small></p>
+      <a href="https://github.com/GerardA8/Gerards-app-studio/pull/6">Merged role-protection PR #6</a>
+      -
+      <a href="https://github.com/GerardA8/Gerards-app-studio/blob/main/LEARNING.md#app-003">Role test and contribution record</a>
+      <p><small>The public record describes member/admin browser observations and reports AI assistance with implementation; it does not claim that all application work was authored independently.</small></p>
     </article>
     <article>
       <h3>Cryptocurrency application</h3>
-      <p>A React, Node, and MongoDB coursework project involving market data and CRUD operations.</p>
+      <p>A coursework cryptocurrency application identified in the existing portfolio materials.</p>
       <a href="https://ga295-crypto-app.netlify.app/">Demo link</a>
-      <p><small>Availability and current feature status have not been reverified.</small></p>
+      <p><small>The demo URL responds, but the source repository is not publicly accessible. The project's implementation details, group attribution, and my contribution are not independently verified in this release.</small></p>
     </article>
     <article>
       <h3>Scheduling Database Assistant</h3>
       <p>A source-grounded FastAPI and SQLite prototype for questions about a fictional employee-scheduling database. It uses stored source chunks and optional OpenAI generation.</p>
       <a href="#assistant">Try the prototype</a>
-      <p><small>Case study and live-model validation are in progress.</small></p>
+      -
+      <a href="https://github.com/GerardA8/IS373-review2">Source code and test evidence</a>
+      <p><small>The local extractive-fallback path and source citations are tested. Live AI generation remains unfinished and unverified.</small></p>
     </article>
   </section>
 
   <section id="research">
     <h2>Career research</h2>
     <p>My target role is <strong>Web Application Developer</strong>, specializing in backend development and relational databases. My project work is intended to demonstrate API development, SQL design, relational data modeling, server-side validation, and integration between application components.</p>
-    <p>The original project plan identified an Authentic New Grad Software Engineer posting that influenced the choice of React and FastAPI evidence. <strong>I have not independently reverified that posting, so it is not presented here as a current opportunity or a claim of employer eligibility.</strong></p>
+    <p>The linked Authentic New Grad Software Engineer posting describes building features across a React frontend and Python/FastAPI backend, and working with data systems. React, Python, FastAPI, and PostgreSQL appear among its listed technologies; PostgreSQL is a nice-to-have. The posting lists an on-site New York office requirement.</p>
+    <p>I checked the employer's posting on December 11, 2026. It is evidence for researching the role, not a claim that I meet its requirements, have applied, or received an offer.</p>
     <p><a href="https://job-boards.greenhouse.io/authenticinsurance/jobs/4114318009">Posting reference</a>
       &middot;
       <a href="https://github.com/GerardA8/Gerards-app-studio/blob/main/individual-review/README.md">Original research and plan</a>
     </p>
   </section>
 
+  <section id="contact">
+    <h2>Contact</h2>
+    <p>For project or career inquiries, contact me through my <a href="https://github.com/GerardA8">GitHub profile</a>.</p>
+  </section>
+
   <section id="assistant">
     <h2>Scheduling Database Assistant</h2>
-    <p>This prototype retrieves passages from five documented fictional schema notes stored in SQLite. It can show source passages directly or, when an API key is configured by the server operator, generate an answer from those passages.</p>
+    <p>This prototype retrieves passages from five documented, course-created fictional schema notes stored in SQLite. Without an API key, it returns an extractive fallback with retrieved passages and citations. Optional live OpenAI generation remains unfinished and unverified.</p>
     <form id="ask">
       <label for="q">Ask a scheduling database question</label>
-      <input id="q" required maxlength="500" value="How do I find who is working a particular shift?">
+      <input id="q" required maxlength="500" value="How do I find all shifts assigned to an employee?">
       <button type="submit">Ask</button>
     </form>
     <div aria-live="polite" id="result"></div>
     <h3>Stored source pieces</h3>
     <div id="sources"></div>
   </section>
+  </main>
 
   <script>
     const el = id => document.getElementById(id);

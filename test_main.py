@@ -1,5 +1,8 @@
 import io
+import json
 import os
+import subprocess
+import sys
 import tempfile
 import urllib.error
 
@@ -41,6 +44,63 @@ def test_unknown():
     assert r['answer_type']=='no-evidence'
 
 def test_no_public_import(): assert client.post('/api/import').status_code==404
+
+def test_sources_are_read_only():
+    for method in ('POST', 'PUT', 'PATCH', 'DELETE'):
+        assert client.request(
+            method,
+            '/api/sources',
+            json={'id': 'unauthorized-change'},
+        ).status_code==405
+        assert client.request(
+            method,
+            '/api/import',
+            json={'id': 'unauthorized-import'},
+        ).status_code==404
+
+def test_sqlite_data_persists_across_process_restarts(tmp_path):
+    database = tmp_path / 'persistent.sqlite3'
+    environment = os.environ.copy()
+    environment['SCHEDULING_DB'] = str(database)
+    environment['SCHEDULING_DISABLE_RATE_LIMIT'] = '1'
+    environment.pop('OPENAI_API_KEY', None)
+    first_process = subprocess.run(
+        [
+            sys.executable,
+            '-c',
+            'import json, main; print(json.dumps(sorted(row["id"] for row in main.stored())))',
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+        env=environment,
+    )
+    expected_ids = json.loads(first_process.stdout.splitlines()[-1])
+    assert len(expected_ids)==5
+    assert len(set(expected_ids))==5
+
+    second_process = subprocess.run(
+        [
+            sys.executable,
+            '-c',
+            (
+                'import json, os, sqlite3; '
+                'connection = sqlite3.connect(os.environ["SCHEDULING_DB"]); '
+                'before = sorted(row[0] for row in connection.execute("SELECT id FROM chunks")); '
+                'connection.close(); '
+                'import main; '
+                'after = sorted(row["id"] for row in main.stored()); '
+                'print(json.dumps({"before": before, "after": after}))'
+            ),
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+        env=environment,
+    )
+    result = json.loads(second_process.stdout.splitlines()[-1])
+    assert result['before']==expected_ids
+    assert result['after']==expected_ids
 
 def test_rate_limit(monkeypatch):
     monkeypatch.delenv('SCHEDULING_DISABLE_RATE_LIMIT',raising=False)

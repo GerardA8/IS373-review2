@@ -14,7 +14,8 @@ from pydantic import BaseModel, Field
 
 ROOT = Path(__file__).parent
 DB = Path(os.environ.get("SCHEDULING_DB", str(ROOT / "chunks.sqlite3")))
-app = FastAPI(title="Scheduling Database Assistant")
+APP_VERSION = "0.2.0"
+app = FastAPI(title="Scheduling Database Assistant", version=APP_VERSION)
 
 RATE_LIMIT_WINDOW = 60
 RATE_LIMIT_REQUESTS = max(1, int(os.getenv("SCHEDULING_RATE_LIMIT", "10")))
