@@ -1,0 +1,60 @@
+IS373 Review 2 local automated checks
+Recorded: 2026-12-11
+
+Command:
+.\.venv\Scripts\python.exe -m pytest -q
+
+Result:
+............                                                             [100%]
+12 passed, 1 warning in 0.79s
+
+Coverage includes:
+- Portfolio homepage HTTP response
+- Health endpoint
+- Source import idempotence and source count
+- Source citation metadata
+- Extractive fallback
+- No-evidence response
+- Expected shift-worker retrieval
+- Employee-assignment shift retrieval
+- Employee-all-shifts retrieval source
+- Basic per-IP rate limiting
+- Mocked AI-generated answer
+- Mocked provider HTTP error
+- Mocked provider network error
+- Absence of a public import endpoint
+
+OpenAI tests use mocked HTTP responses and do not make or validate a paid live API call.
+
+Live OpenAI test - 2026-12-11
+Question:
+"How do I find all shifts assigned to an employee?"
+
+Actual result:
+- The portfolio and FastAPI health endpoint remained reachable.
+- The exact live RAG request reached the configured OpenAI provider.
+- OpenAI returned HTTP 400.
+- The application returned HTTP 502 with:
+  "AI model provider returned HTTP 400; no generated answer was produced."
+- The live response was neither AI-generated nor extractive fallback.
+- No live generated answer or source citation was returned.
+- The query-02 source remained available for retrieval and was not combined with a successful provider response.
+- The API key value was not displayed, logged, or written to project files.
+
+Automated tests do not validate live provider credentials or account access.
+
+Keyless local verification - 2026-12-11
+- Restarted FastAPI with OPENAI_API_KEY removed from its process environment.
+- GET / returned HTTP 200.
+- GET /api/health returned {"status":"ok"}.
+- POST /api/ask returned HTTP 200 for:
+  "How do I find all shifts assigned to an employee?"
+- answer_type: extractive-fallback
+- mode: Extractive fallback - no language model configured
+- Answer: join Shifts to Assignments on shift_id, filter by employee_id; the returned SQL selects shift_id, start_time, and end_time using a parameterized employee_id predicate.
+- Retrieved source ID: query-02
+- Citation in returned passage: Scheduling schema, Employee shift query
+- The source citation is returned with the retrieved passage and rendered by the page's passage display; the fallback answer prose does not append the citation itself.
+- No OpenAI request was made for this keyless verification.
+- Tests rerun: 12 passed, 1 warning in 0.79s.
+- Docker build and DigitalOcean deployment were not run.

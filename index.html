@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Gerard Almenares | Web Application Developer</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:auto;max-width:1000px;padding:24px;font:17px/1.6 system-ui;background:#101827;color:#e6edf7}
+    a{color:#8bd5ff}
+    nav{display:flex;gap:20px;flex-wrap:wrap}
+    header{padding:48px 0}
+    h1{font-size:clamp(36px,7vw,64px);line-height:1.05;margin:12px 0}
+    section,article{border:1px solid #35445a;border-radius:14px;padding:22px;margin:18px 0;background:#172234}
+    small{color:#b2c5df}
+    input,button{font:inherit;padding:12px;border-radius:8px;border:1px solid #758ba8}
+    input{width:100%;margin:8px 0}
+    button{background:#8bd5ff;color:#101827;cursor:pointer}
+    pre{white-space:pre-wrap;overflow-wrap:anywhere}
+    :focus-visible{outline:3px solid #ffd166}
+  </style>
+</head>
+<body>
+  <nav aria-label="Main navigation">
+    <a href="#home">Home</a>
+    <a href="#projects">Projects</a>
+    <a href="#research">Career research</a>
+    <a href="#assistant">AI assistant</a>
+    <a href="https://github.com/GerardA8">GitHub</a>
+  </nav>
+
+  <header id="home">
+    <small>NJIT - Information Technology</small>
+    <h1>Gerard Almenares</h1>
+    <h2>Web Application Developer</h2>
+    <p>I am an IT student focused on building practical web applications, with particular interest in backend development and relational databases. I am developing my skills in API design, SQL, data modeling, server-side application logic, and reliable integration with user interfaces.</p>
+  </header>
+
+  <section id="projects">
+    <h2>Featured projects</h2>
+    <article>
+      <h3>ShiftCheck</h3>
+      <p>A FastAPI project used to explore role-based access and application authentication patterns.</p>
+      <a href="https://github.com/GerardA8/Gerards-app-studio">Repository</a>
+      -
+      <a href="https://github.com/GerardA8/Gerards-app-studio/pull/6">Role implementation evidence</a>
+      <p><small>Project case study is in progress; implementation status will be updated only after review.</small></p>
+    </article>
+    <article>
+      <h3>Cryptocurrency application</h3>
+      <p>A React, Node, and MongoDB coursework project involving market data and CRUD operations.</p>
+      <a href="https://ga295-crypto-app.netlify.app/">Demo link</a>
+      <p><small>Availability and current feature status have not been reverified.</small></p>
+    </article>
+    <article>
+      <h3>Scheduling Database Assistant</h3>
+      <p>A source-grounded FastAPI and SQLite prototype for questions about a fictional employee-scheduling database. It uses stored source chunks and optional OpenAI generation.</p>
+      <a href="#assistant">Try the prototype</a>
+      <p><small>Case study and live-model validation are in progress.</small></p>
+    </article>
+  </section>
+
+  <section id="research">
+    <h2>Career research</h2>
+    <p>My target role is <strong>Web Application Developer</strong>, specializing in backend development and relational databases. My project work is intended to demonstrate API development, SQL design, relational data modeling, server-side validation, and integration between application components.</p>
+    <p>The original project plan identified an Authentic New Grad Software Engineer posting that influenced the choice of React and FastAPI evidence. <strong>I have not independently reverified that posting, so it is not presented here as a current opportunity or a claim of employer eligibility.</strong></p>
+    <p><a href="https://job-boards.greenhouse.io/authenticinsurance/jobs/4114318009">Posting reference</a>
+      &middot;
+      <a href="https://github.com/GerardA8/Gerards-app-studio/blob/main/individual-review/README.md">Original research and plan</a>
+    </p>
+  </section>
+
+  <section id="assistant">
+    <h2>Scheduling Database Assistant</h2>
+    <p>This prototype retrieves passages from five documented fictional schema notes stored in SQLite. It can show source passages directly or, when an API key is configured by the server operator, generate an answer from those passages.</p>
+    <form id="ask">
+      <label for="q">Ask a scheduling database question</label>
+      <input id="q" required maxlength="500" value="How do I find who is working a particular shift?">
+      <button type="submit">Ask</button>
+    </form>
+    <div aria-live="polite" id="result"></div>
+    <h3>Stored source pieces</h3>
+    <div id="sources"></div>
+  </section>
+
+  <script>
+    const el = id => document.getElementById(id);
+
+    function passage(source) {
+      const paragraph = document.createElement("p");
+      const citation = source.citation || source.id;
+      paragraph.textContent =
+        source.id + " (v" + source.version + ") - " +
+        source.heading + " [" + citation + "]: " + source.text;
+      return paragraph;
+    }
+
+    fetch("/api/sources")
+      .then(response => response.ok ? response.json() : Promise.reject(new Error("Unable to load sources")))
+      .then(sources => sources.forEach(source => el("sources").append(passage(source))))
+      .catch(error => el("sources").textContent = error.message);
+
+    el("ask").addEventListener("submit", async event => {
+      event.preventDefault();
+      const output = el("result");
+      output.textContent = "Retrieving...";
+      try {
+        const response = await fetch("/api/ask", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({question: el("q").value})
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "Request failed");
+
+        output.textContent = "";
+        const answer = document.createElement("p");
+        const answerLabel =
+          data.answer_type === "ai-generated" ? "AI-generated answer" :
+          data.answer_type === "extractive-fallback" ? "Extractive fallback answer" :
+          "No-evidence response";
+        answer.textContent = answerLabel + ": " + data.answer;
+        output.append(answer);
+
+        const heading = document.createElement("h3");
+        heading.textContent = "Retrieved passages";
+        output.append(heading);
+        data.passages.forEach(source => output.append(passage(source)));
+      } catch (error) {
+        output.textContent = "Request failed: " + error.message;
+      }
+    });
+  </script>
+</body>
+</html>

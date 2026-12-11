@@ -1,0 +1,27 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      SCHEDULING_DB: /app/data/chunks.sqlite3
+      SCHEDULING_RATE_LIMIT: "10"
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+    volumes:
+      - scheduling-data:/app/data
+    networks:
+      - traefik
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.scheduling.rule=Host(`scheduling.example.com`)"
+      - "traefik.http.routers.scheduling.entrypoints=websecure"
+      - "traefik.http.routers.scheduling.tls=true"
+      - "traefik.http.routers.scheduling.tls.certresolver=letsencrypt"
+      - "traefik.http.services.scheduling.loadbalancer.server.port=8000"
+
+volumes:
+  scheduling-data:
+
+networks:
+  traefik:
+    external: true
