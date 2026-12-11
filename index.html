@@ -14,6 +14,9 @@
     header{padding:48px 0}
     h1{font-size:clamp(36px,7vw,64px);line-height:1.05;margin:12px 0}
     section,article{border:1px solid #35445a;border-radius:14px;padding:22px;margin:18px 0;background:#172234}
+    .source-passage{border:1px solid #35445a;border-radius:8px;padding:12px;margin:12px 0}
+    .source-passage h4{margin:0 0 8px}
+    .source-citation{font-weight:600;color:#b2c5df}
     small{color:#b2c5df}
     input,button{font:inherit;padding:12px;border-radius:8px;border:1px solid #758ba8}
     input{width:100%;margin:8px 0}
@@ -26,6 +29,7 @@
   <a class="skip-link" href="#main-content">Skip to main content</a>
   <nav aria-label="Main navigation">
     <a href="#home">Home</a>
+    <a href="#skills">Career &amp; skills</a>
     <a href="#projects">Projects</a>
     <a href="#research">Career research</a>
     <a href="#assistant">AI assistant</a>
@@ -37,9 +41,21 @@
   <header id="home">
     <small>NJIT - Information Technology</small>
     <h1>Gerard Almenares</h1>
-    <h2>Web Application Developer</h2>
+    <h2>Target career: Web Application Developer</h2>
     <p>I am an IT student focused on building practical web applications, with particular interest in backend development and relational databases. I am developing my skills in API design, SQL, data modeling, server-side application logic, and reliable integration with user interfaces.</p>
   </header>
+
+  <section id="skills" aria-labelledby="skills-heading">
+    <h2 id="skills-heading">Technical skills &amp; evidence</h2>
+    <p><strong>Target role:</strong> Web Application Developer, specializing in backend development and relational databases.</p>
+    <p>The following skills are demonstrated in the linked IS373 application code and tests.</p>
+    <ul>
+      <li><strong>Backend:</strong> Python, FastAPI, and REST endpoints &mdash; <a href="https://github.com/GerardA8/IS373-review2/blob/main/main.py">API and SQLite implementation</a></li>
+      <li><strong>Relational data:</strong> SQLite, SQL queries, and structured source metadata &mdash; <a href="https://github.com/GerardA8/IS373-review2/blob/main/sources.json">source records</a></li>
+      <li><strong>Web interface:</strong> HTML, CSS, JavaScript, and keyboard-accessible navigation &mdash; <a href="https://github.com/GerardA8/IS373-review2/blob/main/index.html">portfolio and RAG UI</a></li>
+      <li><strong>Testing:</strong> pytest checks for retrieval, persistence, API errors, and access restrictions &mdash; <a href="https://github.com/GerardA8/IS373-review2/blob/main/test_main.py">automated tests</a></li>
+    </ul>
+  </section>
 
   <section id="projects">
     <h2>Featured projects</h2>
@@ -54,10 +70,8 @@
       <p><small>The public record describes member/admin browser observations and reports AI assistance with implementation; it does not claim that all application work was authored independently.</small></p>
     </article>
     <article>
-      <h3>Cryptocurrency application</h3>
-      <p>A coursework cryptocurrency application identified in the existing portfolio materials.</p>
-      <a href="https://ga295-crypto-app.netlify.app/">Demo link</a>
-      <p><small>The demo URL responds, but the source repository is not publicly accessible. The project's implementation details, group attribution, and my contribution are not independently verified in this release.</small></p>
+      <h3>IS373 group project case study</h3>
+      <p><small>Unfinished: verifiable IS373 group-project source code, contribution details, and evidence links have not been established for this release.</small></p>
     </article>
     <article>
       <h3>Scheduling Database Assistant</h3>
@@ -103,12 +117,28 @@
     const el = id => document.getElementById(id);
 
     function passage(source) {
-      const paragraph = document.createElement("p");
-      const citation = source.citation || source.id;
-      paragraph.textContent =
-        source.id + " (v" + source.version + ") - " +
-        source.heading + " [" + citation + "]: " + source.text;
-      return paragraph;
+      const container = document.createElement("div");
+      container.className = "source-passage";
+
+      const heading = document.createElement("h4");
+      heading.textContent = source.heading;
+      container.append(heading);
+
+      const citation = document.createElement("p");
+      citation.className = "source-citation";
+      citation.textContent =
+        "Citation: " + (source.source_title || "Source") + " - " +
+        (source.citation || source.id);
+      container.append(citation);
+
+      const metadata = document.createElement("p");
+      metadata.textContent = "Source ID: " + source.id + " (version " + source.version + ")";
+      container.append(metadata);
+
+      const excerpt = document.createElement("p");
+      excerpt.textContent = source.text;
+      container.append(excerpt);
+      return container;
     }
 
     fetch("/api/sources")
@@ -138,10 +168,21 @@
         answer.textContent = answerLabel + ": " + data.answer;
         output.append(answer);
 
-        const heading = document.createElement("h3");
-        heading.textContent = "Retrieved passages";
-        output.append(heading);
-        data.passages.forEach(source => output.append(passage(source)));
+        if (data.passages.length) {
+          const heading = document.createElement("h3");
+          heading.textContent = "Sources used";
+          output.append(heading);
+          data.passages.forEach(source => output.append(passage(source)));
+        } else if (data.answer_type === "no-evidence") {
+          const heading = document.createElement("h3");
+          heading.textContent = "No supporting sources found";
+          output.append(heading);
+
+          const guidance = document.createElement("p");
+          guidance.textContent =
+            "The available notes cover employee and shift assignments, table relationships, and assignment fields. Try asking about one of those topics.";
+          output.append(guidance);
+        }
       } catch (error) {
         output.textContent = "Request failed: " + error.message;
       }
