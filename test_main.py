@@ -19,6 +19,19 @@ client=TestClient(app)
 
 def test_home(): assert client.get('/').status_code==200
 
+def test_final_products_page():
+    response = client.get('/final')
+    assert response.status_code==200
+    for text in (
+        'Individual Portfolio and Career Research',
+        'Scheduling Database Assistant and Technical Research',
+        'REVIEW3.md',
+        'REVIEW4.md',
+        'Vector retrieval',
+        'Graph retrieval',
+    ):
+        assert text in response.text
+
 def test_import():
     ingest(); ingest(); assert len(stored())==5
     sources=client.get('/api/sources').json()

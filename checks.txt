@@ -174,3 +174,38 @@ AI-assisted simulated usability review (not actual classmate feedback):
   https://github.com/GerardA8/IS373-review2/actions/runs/48847236933
   - CI test step: 14 passed, 1 warning in 1.39s.
   - Warning: Starlette deprecation notice for httpx with TestClient.
+
+IS373 Final Products local checks
+Recorded: 2026-12-11
+
+Automated test command:
+.\.venv\Scripts\python.exe -m pytest -q
+
+Actual result:
+...............                                                          [100%]
+15 passed, 1 warning in 1.59s
+
+Warning:
+StarletteDeprecationWarning: Using httpx with starlette.testclient is
+deprecated; install httpx2 instead.
+
+Final page checks:
+- The new GET /final route returned HTTP 200 in the automated FastAPI test.
+- A temporary local FastAPI server on port 8012 served /final in the browser;
+  its title was "IS373 Final Products | Gerard Almenares".
+- The page displayed exactly two project articles with the requested titles.
+- It displayed links to the application, GitHub repository, REVIEW3.md,
+  REVIEW4.md, sources.json, and GitHub Actions.
+- Browser inspection confirmed the keyword retrieval explanation, vector and
+  graph comparison, and unfinished IS373 group case study.
+- The temporary test server and database were stopped and removed.
+
+Render preparation:
+- Added render.yaml for a native Python Free Web Service, using the Render
+  port, /api/health, and /tmp/chunks.sqlite3.
+- OPENAI_API_KEY is not configured; no live model request or paid API usage.
+- The bundled five source notes are imported at app startup. Render Free has
+  ephemeral storage and no persistent disks; SQLite changes do not survive
+  restarts or spin-downs.
+- No Render service was created or deployed, so no public Render URL or hosted
+  test result is claimed.

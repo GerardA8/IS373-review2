@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: is373-review2
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.11
+      - key: SCHEDULING_DB
+        value: /tmp/chunks.sqlite3
+      - key: SCHEDULING_RATE_LIMIT
+        value: "10"

@@ -10,7 +10,7 @@ COPY requirements.txt .
 RUN python -m pip install --no-cache-dir --upgrade pip \
     && python -m pip install --no-cache-dir -r requirements.txt
 
-COPY main.py index.html sources.json ./
+COPY main.py index.html final.html sources.json ./
 
 RUN mkdir -p /app/data \
     && useradd --create-home --uid 10001 appuser \

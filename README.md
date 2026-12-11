@@ -10,6 +10,7 @@ This project is a compact FastAPI application that serves:
 
 - A personal portfolio for a Web Application Developer target role
 - A portfolio section focused on backend development and relational databases
+- Final project articles at `/final`
 - A source-grounded employee scheduling database assistant
 - SQLite storage for documented source chunks
 - Optional OpenAI-generated answers
@@ -24,6 +25,15 @@ interface.
 Career and project claims are intentionally limited to available evidence. The
 Authentic employer posting was checked on December 11, 2026 and is used only
 for role research, not as a claim of eligibility, application, or employment.
+
+## Final Products page
+
+`GET /final` serves `final.html`, which contains articles for the Individual
+Portfolio and Career Research and the Scheduling Database Assistant and
+Technical Research. The page links to the working app, this repository,
+`REVIEW3.md`, `REVIEW4.md`, `sources.json`, and GitHub Actions. Only IS373
+project evidence is included. The group case study remains marked unfinished
+because sufficient verified IS373 evidence is unavailable.
 
 ## Scheduling Database Assistant
 
@@ -62,7 +72,8 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m uvicorn main:app --port 8000
 ```
 
-Open `http://localhost:8000`.
+Open `http://localhost:8000`. The final products page is at
+`http://localhost:8000/final`.
 
 Extractive fallback works without credentials. To enable actual model generation, set the key only in your private shell environment before startup:
 
@@ -87,6 +98,31 @@ The tests use a temporary SQLite database and disable the in-memory rate limiter
 See `checks.txt` for the actual local test output. GitHub Actions runs the same
 suite on pushes and pull requests targeting `main`; the actual CI run status is
 recorded in [REVIEW3.md](REVIEW3.md).
+
+## Free Render hosting
+
+The repository includes `render.yaml` for a native Python **Free Web Service**.
+To create it:
+
+1. Sign in to Render and choose **New + > Blueprint**.
+2. Connect `GerardA8/IS373-review2` and select the `main` branch.
+3. Review the `is373-review2` Free Web Service, then apply the Blueprint.
+4. Open the generated `onrender.com` URL; the application is at `/` and the
+   final products page is at `/final`.
+
+The Blueprint uses `/api/health` as its health check and starts Uvicorn on
+Render's `$PORT`. It does not configure `OPENAI_API_KEY`; the extractive
+fallback works without a paid API key. No OpenAI key is required.
+
+Render's Free Web Services sleep after 15 minutes without inbound traffic and
+can take about a minute to wake. Their filesystem is ephemeral and Free
+services cannot attach persistent disks. This app stores its SQLite database
+under `/tmp`; the five bundled source records are re-imported at startup, so
+the fallback remains available after restarts, but SQLite changes do not
+survive restarts, spin-downs, or redeploys. The free plan is suitable for a
+demonstration, not durable production storage. See
+[Render free plan limitations](https://render.com/docs/free) and
+[Blueprint documentation](https://render.com/docs/blueprint-spec).
 
 ## API endpoints
 

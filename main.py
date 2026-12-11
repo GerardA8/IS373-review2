@@ -146,6 +146,11 @@ def home():
     return FileResponse(ROOT / "index.html")
 
 
+@app.get("/final")
+def final_portfolio():
+    return FileResponse(ROOT / "final.html")
+
+
 @app.get("/api/health")
 def health():
     return {"status": "ok"}
