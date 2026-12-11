@@ -169,3 +169,8 @@ AI-assisted simulated usability review (not actual classmate feedback):
   removed from the portfolio. The IS373 group case study remains marked
   unfinished because sufficient verifiable evidence was unavailable.
 - No live model call, deployment, or human peer review was performed.
+- GitHub Actions run #3 passed for commit
+  8278c61b0a4dedcf79ed6deebe315e9130f433f3:
+  https://github.com/GerardA8/IS373-review2/actions/runs/48847236933
+  - CI test step: 14 passed, 1 warning in 1.39s.
+  - Warning: Starlette deprecation notice for httpx with TestClient.

@@ -116,8 +116,10 @@ results, not AI-generated answers.
 `TestClient`. The automated suite exercises the FastAPI/RAG behavior; the
 before-and-after interface observations above were manual browser checks.
 
-The GitHub Actions run for this Review 4 commit is pending until the changes
-are pushed; no CI result is claimed here yet.
+GitHub Actions [run #3](https://github.com/GerardA8/IS373-review2/actions/runs/48847236933)
+passed on the usability-improvement commit `8278c61b0a4dedcf79ed6deebe315e9130f433f3`.
+The workflow test step reported **14 passed, 1 warning in 1.39s**; the warning
+is the same Starlette/httpx `TestClient` deprecation notice.
 
 No human peer feedback, formal accessibility audit, live AI generation, or
 deployment was performed for this improvement stage. The source collection is
